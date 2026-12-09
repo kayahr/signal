@@ -173,7 +173,16 @@ export function toSignal<T, Init>(source: Promise<T> | Subscribable<T>,
     };
     let subscription: Unsubscribable | null = null;
     if (source instanceof Promise) {
-        void source.then(updateValue, updateError);
+        void (async () => {
+            let nextValue: T;
+            try {
+                nextValue = await source;
+            } catch (error) {
+                updateError(error);
+                return;
+            }
+            updateValue(nextValue);
+        })();
     } else {
         subscription = source.subscribe(updateValue, updateError);
     }

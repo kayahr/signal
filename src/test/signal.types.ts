@@ -24,17 +24,13 @@ const [ , setElement ] = createSignal<Element | null>(null);
 
 setCanvas({ canvas: true, nodeType: 1 });
 
-const canvasSetter: Setter<CanvasElement | null> = setCanvas;
-void canvasSetter;
+setCanvas satisfies Setter<CanvasElement | null>;
 
 // @ts-expect-error A canvas setter cannot receive arbitrary elements.
-const elementSetter: Setter<Element | null> = setCanvas;
-void elementSetter;
+setCanvas satisfies Setter<Element | null>;
 
 // @ts-expect-error A div setter cannot receive canvas elements.
-const wrongCanvasSetter: Setter<CanvasElement | null> = setDiv;
-void wrongCanvasSetter;
+setDiv satisfies Setter<CanvasElement | null>;
 
 // @ts-expect-error An element setter can expose non-canvas values to an updater.
-const broadCanvasSetter: Setter<CanvasElement | null> = setElement;
-void broadCanvasSetter;
+setElement satisfies Setter<CanvasElement | null>;

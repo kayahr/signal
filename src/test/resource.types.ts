@@ -4,53 +4,42 @@
  */
 
 import type { Getter } from "../main/Getter.ts";
-import { type CreateResourceOptions, type Resource, type ResourceLoader, ResourceStatus, type ResourceStatus as ResourceStatusType, createResource } from "../main/resource.ts";
+import { type CreateResourceOptions, type Resource, type ResourceLoader, ResourceStatus, createResource } from "../main/resource.ts";
 
 declare const source: Getter<number>;
 
-const loader: ResourceLoader<number, string> = (value, abortSignal) => {
-    const nextValue: number = value;
-    const signal: AbortSignal = abortSignal;
-    void nextValue;
-    void signal;
+((value, abortSignal) => {
+    value satisfies number;
+    abortSignal satisfies AbortSignal;
     return value.toString();
-};
-void loader;
+}) satisfies ResourceLoader<number, string>;
 
-const [ maybeValue, maybeResource ] = createResource(source, value => value.toString());
-const maybeString: string | undefined = maybeValue();
-const resource: Resource = maybeResource;
-const status: ResourceStatusType = resource.status();
-const failedStatus: ResourceStatusType = ResourceStatus.Failed;
-void maybeString;
-void status;
-void failedStatus;
+const [ maybeValue, resource ] = createResource(source, value => value.toString());
+maybeValue() satisfies string | undefined;
+resource satisfies Resource;
+resource.status() satisfies ResourceStatus;
+ResourceStatus.Failed satisfies ResourceStatus;
 
 const [ initialValue ] = createResource(source, value => value.toString(), {
     initialValue: "loading"
 });
-const definiteString: string = initialValue();
-void definiteString;
+initialValue() satisfies string;
 
 const [ unionValue ] = createResource(source, value => value.toString(), {
     initialValue: 0
 });
-const stringOrNumber: string | number = unionValue();
-void stringOrNumber;
+unionValue() satisfies string | number;
 
-const options: CreateResourceOptions<string, number> = {
+({
     initialValue: 0
-};
-void options;
+}) satisfies CreateResourceOptions<string, number>;
 
-const passiveOptions: CreateResourceOptions<string, never, number> = {
+({
     skip: value => value > 0
-};
-void passiveOptions;
+}) satisfies CreateResourceOptions<string, never, number>;
 
 // @ts-expect-error Without an initial value the resource getter can yield undefined.
-const unsafeString: string = maybeValue();
-void unsafeString;
+maybeValue() satisfies string;
 
 createResource<number, string, number>(source, value => value.toString(), {
     // @ts-expect-error The initial value type must match the explicit initial type parameter.

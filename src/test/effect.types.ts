@@ -8,8 +8,7 @@ import { type Effect, type EffectContext, createEffect } from "../main/effect.ts
 declare const nextNumber: () => number;
 declare const nextString: () => string;
 
-const effect: Effect = createEffect(({ previous }: EffectContext<number | undefined>) => previous == null ? nextNumber() : previous + nextNumber());
-void effect;
+createEffect(({ previous }: EffectContext<number | undefined>) => previous == null ? nextNumber() : previous + nextNumber()) satisfies Effect;
 
 createEffect(({ previous }: EffectContext<number>) => previous + nextNumber(), {
     initial: 1
@@ -28,10 +27,7 @@ createEffect(({ onCleanup }) => {
 createEffect(({ previous }: EffectContext<number>) => previous + nextNumber());
 
 // @ts-expect-error Without an initial value the next run can also receive the previously returned string.
-createEffect(({ previous }: EffectContext<number | undefined>) => {
-    void previous;
-    return nextString();
-});
+createEffect((_context: EffectContext<number | undefined>) => nextString());
 
 // @ts-expect-error After the first run the previous value can also be the last returned string.
 createEffect(({ previous }: EffectContext<number>) => previous.toString(), {

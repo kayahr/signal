@@ -12,96 +12,78 @@ declare const getter: Getter<number>;
 declare const subscribable: Subscribable<number>;
 declare const promise: Promise<number>;
 
-const sharedOptions: ToSignalOptions<number, number> = {
+({
     equals: Object.is,
     initialValue: 0
-};
-void sharedOptions;
+}) satisfies ToSignalOptions<number, number>;
 
-const observableOptions: ObservableToSignalOptions<number> = {
+({
     requireSync: true
-};
-void observableOptions;
+}) satisfies ObservableToSignalOptions<number>;
 
-const invalidSharedOptions: ToSignalOptions<number> = {
+({
     // @ts-expect-error requireSync only belongs to ObservableToSignalOptions.
     requireSync: true
-};
-void invalidSharedOptions;
+}) satisfies ToSignalOptions<number>;
 
-const observable: ObservableLike<number> = toObservable(getter);
-const subscriber: SubscriberFunction<number> = toSubscriber(getter);
-void subscriber;
+const observable = toObservable(getter);
+observable satisfies ObservableLike<number>;
+toSubscriber(getter) satisfies SubscriberFunction<number>;
 
-const unsubscribable: Unsubscribable = observable.subscribe(value => {
-    const nextValue: number = value;
-    void nextValue;
-});
-void unsubscribable;
+observable.subscribe(value => {
+    value satisfies number;
+}) satisfies Unsubscribable;
 
-const maybeNumber: DisposableGetter<number | undefined> = toSignal(subscribable);
-const maybeNumberValue: number | undefined = maybeNumber();
-void maybeNumberValue;
+const maybeNumber = toSignal(subscribable) satisfies DisposableGetter<number | undefined>;
+maybeNumber() satisfies number | undefined;
 
 const maybeNumberWithOptions = toSignal(subscribable, {});
-const maybeNumberWithOptionsValue: number | undefined = maybeNumberWithOptions();
-void maybeNumberWithOptionsValue;
+maybeNumberWithOptions() satisfies number | undefined;
 
-const syncNumber: DisposableGetter<number> = toSignal(subscribable, {
+const syncNumber = toSignal(subscribable, {
     requireSync: true
-});
-const syncNumberValue: number = syncNumber();
-void syncNumberValue;
+}) satisfies DisposableGetter<number>;
+syncNumber() satisfies number;
 
-const initialNumber: DisposableGetter<number> = toSignal(subscribable, {
+const initialNumber = toSignal(subscribable, {
     initialValue: 1
-});
-const initialNumberValue: number = initialNumber();
-void initialNumberValue;
+}) satisfies DisposableGetter<number>;
+initialNumber() satisfies number;
 
-const initialUnion: DisposableGetter<number | string> = toSignal(subscribable, {
+const initialUnion = toSignal(subscribable, {
     initialValue: "loading"
-});
-const initialUnionValue: number | string = initialUnion();
-void initialUnionValue;
+}) satisfies DisposableGetter<number | string>;
+initialUnion() satisfies number | string;
 
-const maybePromiseNumber: DisposableGetter<number | undefined> = toSignal(promise);
-const maybePromiseNumberValue: number | undefined = maybePromiseNumber();
-void maybePromiseNumberValue;
+const maybePromiseNumber = toSignal(promise) satisfies DisposableGetter<number | undefined>;
+maybePromiseNumber() satisfies number | undefined;
 
-const initialPromiseNumber: DisposableGetter<number> = toSignal(promise, {
+const initialPromiseNumber = toSignal(promise, {
     initialValue: 1
-});
-const initialPromiseNumberValue: number = initialPromiseNumber();
-void initialPromiseNumberValue;
+}) satisfies DisposableGetter<number>;
+initialPromiseNumber() satisfies number;
 
-const initialPromiseUnion: DisposableGetter<number | string> = toSignal(promise, {
+const initialPromiseUnion = toSignal(promise, {
     initialValue: "loading"
-});
-const initialPromiseUnionValue: number | string = initialPromiseUnion();
-void initialPromiseUnionValue;
+}) satisfies DisposableGetter<number | string>;
+initialPromiseUnion() satisfies number | string;
 
 // @ts-expect-error Without initialValue or requireSync the signal can yield undefined.
-const unsafeNumber: number = maybeNumber();
-void unsafeNumber;
+maybeNumber() satisfies number;
 
 // @ts-expect-error Empty options do not guarantee a synchronous observable value.
-const unsafeNumberWithOptions: number = maybeNumberWithOptions();
-void unsafeNumberWithOptions;
+maybeNumberWithOptions() satisfies number;
 
 // @ts-expect-error requireSync and initialValue cannot be combined.
-const invalidSignal = toSignal(subscribable, {
+toSignal(subscribable, {
     requireSync: true,
     initialValue: 1
 });
-void invalidSignal;
 
 // @ts-expect-error Without initialValue a pending promise yields undefined.
-const unsafePromiseNumber: number = maybePromiseNumber();
-void unsafePromiseNumber;
+maybePromiseNumber() satisfies number;
 
-const invalidPromiseSignal = toSignal(promise, {
+toSignal(promise, {
     // @ts-expect-error requireSync only applies to observables.
     requireSync: true
 });
-void invalidPromiseSignal;
